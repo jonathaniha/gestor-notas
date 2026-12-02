@@ -246,14 +246,12 @@ def zoom_in():
     if nivel_zoom <= 24:
         field_text.zoomIn(2)
         nivel_zoom += 2
-        print(nivel_zoom)
-
+        
 def zoom_out():
     global nivel_zoom
     if nivel_zoom >= -2:
         field_text.zoomOut(2)
         nivel_zoom -= 2
-        print(nivel_zoom)
 
 def reset_zoom():
     global nivel_zoom
@@ -261,8 +259,6 @@ def reset_zoom():
         field_text.zoomOut(nivel_zoom)
     elif nivel_zoom < 0:
         field_text.zoomIn(abs(nivel_zoom))
-    else:
-        print("Zoom already 0")
     nivel_zoom = 0
 
 
