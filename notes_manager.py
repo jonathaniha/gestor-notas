@@ -121,3 +121,77 @@ class NotesManager:
     def obtener_notas(self) -> List[Dict]:
         return self.notas
     # Método de lectura limpio, así preparamos la transición para que la UI deje de leer el atributo interno directamente.
+
+
+#── Sem 3 - Día 2 ────────────────────────────────────────────────────────
+    def agregar_etiqueta(self, id_nota: int, etiqueta: str) -> bool:
+        """
+        Limpia la etiqueta con .strip(). Si queda vacía, retorna False.
+        Busca la nota con self.obtener_nota_por_id(id_nota). Si la nota no existe, retorna False.
+        Si la clave 'etiquetas' no existe en la nota, la inicializa como [].
+        Si la etiqueta ya existe en nota['etiquetas'], retorna False (sin duplicar).
+        Si es válida y nueva: la agrega, llama a self._guardar() y retorna True.
+        """
+        # TODO: Implementar lógica
+
+        etiqueta_limpia = etiqueta.strip()
+
+        if not etiqueta_limpia:
+            return False
+
+        nota = self.obtener_nota_por_id(id_nota)
+
+        if not nota:
+            return False
+        if 'etiquetas' not in nota:
+            nota['etiquetas'] = []
+        if etiqueta_limpia in nota['etiquetas']:
+            return False
+
+        nota['etiquetas'].append(etiqueta_limpia)
+        self._guardar()
+        return True
+            
+
+    def eliminar_etiqueta(self, id_nota: int, etiqueta: str) -> bool:
+        """
+        Busca la nota por id_nota. Si no existe, no tiene la clave 'etiquetas',
+        o la etiqueta no está en la lista, retorna False.
+        Si existe en la lista: la remueve, llama a self._guardar() y retorna True.
+        """
+        # TODO: Implementar lógica
+
+        etiqueta_limpia = etiqueta.strip()
+
+        if not etiqueta_limpia:
+            return False
+        
+        nota = self.obtener_nota_por_id(id_nota)
+        if not nota:
+            return False
+        if 'etiquetas' not in nota:
+            return False
+        if not nota.get('etiquetas'):
+            return False
+        if etiqueta_limpia not in nota['etiquetas']:
+            return False
+
+        nota['etiquetas'].remove(etiqueta_limpia)
+        self._guardar()
+        return True
+
+
+    def buscar_por_etiqueta(self, etiqueta: str) -> List[Dict]:
+        """
+        Limpia la etiqueta con .strip(). Si queda vacía, retorna [].
+        Retorna una lista con los diccionarios de las notas que contengan
+        esa etiqueta en su lista nota.get('etiquetas', []).
+        """
+        # TODO: Implementar lógica
+
+        etiqueta_limpia = etiqueta.strip()
+        if not etiqueta_limpia:
+            return []
+        
+        coincidencias = [nota for nota in self.notas if etiqueta_limpia in nota.get('etiquetas', [])]
+        return coincidencias

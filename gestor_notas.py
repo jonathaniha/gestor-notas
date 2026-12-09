@@ -6,7 +6,6 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QKeySequence
 from notes_manager import NotesManager
-import storage
 import sys
 
 
@@ -122,7 +121,7 @@ class AppNotas(QWidget):
     def recargar_lista_visual(self):
         """Limpia y vuelve a llenar la lista con las notas del manager."""
         self.list_notes.clear()
-        for nota in self.manager.notas:
+        for nota in self.manager.obtener_notas():
             self.list_notes.addItem(f"[{nota['id']}] {nota['titulo']}")
 
 
@@ -133,9 +132,9 @@ class AppNotas(QWidget):
             self.list_tags.addItems(nota.get("etiquetas", []))
 
 
-    def guardar_todo(self):
-        """Guarda todas las notas (con sus etiquetas) en notas.json."""
-        storage.guardar_notas(self.manager.notas, self.manager.ruta_archivo)
+    # def guardar_todo(self):
+    #     """Guarda todas las notas (con sus etiquetas) en notas.json."""
+    #     storage.guardar_notas(self.manager.notas, self.manager.ruta_archivo)
 
 
 # ── Funcionalidad de notas ────────────────────────────────────────────────────
@@ -158,7 +157,7 @@ class AppNotas(QWidget):
                 return
             self.recargar_lista_visual()
             # Selecciona la nota recién creada (la última de la lista)
-            self.list_notes.setCurrentRow(len(self.manager.notas) - 1)
+            self.list_notes.setCurrentRow(len(self.manager.obtener_notas()) - 1)
             self.label_title.setText(nota["titulo"])
             self.field_text.clear()
             self.refresh_tags(nota)
@@ -202,15 +201,15 @@ class AppNotas(QWidget):
         if not tag:
             return
 
-        # Si es una nota que aún no tenía etiquetas, se las creamos
-        if "etiquetas" not in nota:
-            nota["etiquetas"] = []
-
-        if tag in nota["etiquetas"]:
+        if self.manager.agregar_etiqueta(nota['id'], tag):
+            self.refresh_tags(nota)
+            self.field_tag.clear()
+        else:
             QMessageBox.information(self, "Info", "Esa etiqueta ya existe en la nota.")
             return
-        nota["etiquetas"].append(tag)
-        self.guardar_todo()
+        
+        #nota["etiquetas"].append(tag)
+        #self.guardar_todo()
         self.refresh_tags(nota)
         self.field_tag.clear()
 
@@ -224,10 +223,9 @@ class AppNotas(QWidget):
         if not selected_tags:
             QMessageBox.warning(self, "Aviso", "Selecciona una etiqueta para remover.")
             return
-        tag = selected_tags[0].text()
-        nota["etiquetas"].remove(tag)
-        self.guardar_todo()
-        self.refresh_tags(nota)
+        tag = selected_tags[0].text().strip()
+        if self.manager.eliminar_etiqueta(nota['id'], tag):
+            self.refresh_tags(nota)
 
 
     def search_by_tag(self):
@@ -235,7 +233,9 @@ class AppNotas(QWidget):
         if not ok or not tag.strip():
             return
         tag = tag.strip()
-        results = [n["titulo"] for n in self.manager.notas if tag in n.get("etiquetas", [])]
+
+        notas_encontradas = self.manager.buscar_por_etiqueta(tag)
+        results = [n['titulo'] for n in notas_encontradas]
         if results:
             QMessageBox.information(
                 self, "Resultados",
@@ -263,7 +263,6 @@ class AppNotas(QWidget):
         elif self.nivel_zoom < 0:
             self.field_text.zoomIn(abs(self.nivel_zoom))
         self.nivel_zoom = 0
-
 
 
 
