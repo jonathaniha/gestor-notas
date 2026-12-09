@@ -18,10 +18,11 @@ class NotesManager:
             return 1
         return max(nota["id"] for nota in self.notas) + 1
 
+
     # ==========================================
     # RETO 1: CREAR NOTA (CREATE)
     # ==========================================
-    def agregar_nota(self, titulo: str, contenido: str, categoria: str = "General") -> Optional[Dict]:
+    def agregar_nota(self, titulo: str, contenido: str, categoria: str = "General", etiquetas: list = []) -> Optional[Dict]:
         """
         Valida que el título no esté vacío (elimina espacios en blanco con .strip()).
         Si el título está vacío, debe retornar None.
@@ -39,10 +40,11 @@ class NotesManager:
                 "id": nuevo_id,
                 "titulo": titulo.strip(),
                 "contenido": contenido,
-                "categoria": categoria
+                "categoria": categoria,
+                "etiquetas": etiquetas
             }
             self.notas.append(nota)
-            if storage.guardar_notas(self.notas, self.ruta_archivo):
+            if self._guardar():
                 return nota
             else:
                 return None  
@@ -64,6 +66,7 @@ class NotesManager:
                 return nota
         return None
 
+
     # ==========================================
     # RETO 3: ACTUALIZAR NOTA (UPDATE)
     # ==========================================
@@ -83,9 +86,7 @@ class NotesManager:
         else:
             nota["titulo"] = nuevo_titulo.strip()
             nota["contenido"] = nuevo_contenido
-            return storage.guardar_notas(self.notas, self.ruta_archivo)
-
-
+            return self._guardar()
 
 
     # ==========================================
@@ -104,9 +105,19 @@ class NotesManager:
         nota = self.obtener_nota_por_id(id_nota)
         if nota:
             self.notas.remove(nota)
-            if storage.guardar_notas(self.notas, self.ruta_archivo):
+            if self._guardar():
                 return True
             else: 
                 return False
         else:
             return False
+
+
+#── Sem 3 - Día 1 ────────────────────────────────────────────────────────
+    def _guardar(self) -> bool:
+        return storage.guardar_notas(self.notas, self.ruta_archivo)
+    # Para centralizar la llamada a storage, así ningún otro método (ni la UI) tendrá que repetir esa llamada.
+
+    def obtener_notas(self) -> List[Dict]:
+        return self.notas
+    # Método de lectura limpio, así preparamos la transición para que la UI deje de leer el atributo interno directamente.

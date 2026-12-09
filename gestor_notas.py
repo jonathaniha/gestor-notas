@@ -156,9 +156,6 @@ class AppNotas(QWidget):
             if nota is None:
                 QMessageBox.warning(self, "Aviso", "No se pudo crear la nota.")
                 return
-            nota["etiquetas"] = []   # las etiquetas se guardan dentro de la nota
-            self.guardar_todo()
-
             self.recargar_lista_visual()
             # Selecciona la nota recién creada (la última de la lista)
             self.list_notes.setCurrentRow(len(self.manager.notas) - 1)
@@ -266,6 +263,8 @@ class AppNotas(QWidget):
         elif self.nivel_zoom < 0:
             self.field_text.zoomIn(abs(self.nivel_zoom))
         self.nivel_zoom = 0
+
+
 
 
 # ── Inicio ────────────────────────────────────────────────────────────────────
